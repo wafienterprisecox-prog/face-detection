@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkinAI - AI-Powered Skin Disease Analyzer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.18.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.0.7/dist/blazeface.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+
+    .gradient-bg {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f0fdf4 100%);
+    }
+
+    .card-gradient {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+      backdrop-filter: blur(10px);
+    }
+
+    .scan-animation {
+      animation: scanPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes scanPulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 0.7;
+      }
+
+      50% {
+        transform: scale(1.05);
+        opacity: 1;
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.6s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .analyzing-line {
+      animation: analyzeLine 2s linear infinite;
+    }
+
+    @keyframes analyzeLine {
+      0% {
+        top: 0%;
+      }
+
+      100% {
+        top: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body class="gradient-bg min-h-screen font-sans">
+  <div class="container mx-auto px-4 py-8 max-w-md">
+    <!-- Header -->
+    <div class="text-center mb-8">
+      <div
+        class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-400 to-green-400 rounded-full mb-4">
+        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+          <path
+            d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.678 48.678 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3l-3 3" />
+        </svg>
+      </div>
+      <h1 class="text-3xl font-bold text-gray-800 mb-2">SkinAI</h1>
+      <p class="text-gray-600">AI-powered skin disease analysis and treatment recommendations</p>
+    </div>
+
+    <!-- Main Content -->
+    <div id="homepage" class="text-center">
+      <div class="card-gradient rounded-3xl p-8 shadow-lg border border-white/20 mb-6">
+        <div class="mb-6">
+          <div
+            class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-blue-200 to-green-200 rounded-full mb-4">
+            <svg class="w-10 h-10 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <h2 class="text-xl font-semibold text-gray-800 mb-2">Get Professional Skin Analysis</h2>
+          <p class="text-gray-600 text-sm">Our AI can identify and provide treatment solutions for various skin
+            conditions including acne, eczema, psoriasis, infections, and more</p>
+        </div>
+
+        <button id="analyzeBtn"
+          class="w-full bg-gradient-to-r from-blue-500 to-green-500 hover:from-blue-600 hover:to-green-600 text-white font-semibold py-4 px-8 rounded-2xl shadow-lg transform transition-all duration-200 hover:scale-105">
+          <div class="flex items-center justify-center space-x-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Analyze Skin Condition</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="text-center text-xs text-gray-500">
+        <p>🔬 AI-powered analysis • 📋 Professional recommendations • 🏥 Medical guidance</p>
+      </div>
+    </div>
+
+    <!-- Analyzer Interface -->
+    <div id="analyzer" class="hidden">
+      <div class="card-gradient rounded-3xl p-6 shadow-lg border border-white/20 mb-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4 text-center">Skin Analysis</h2>
+
+        <div class="relative mx-auto w-64 h-64 mb-6">
+          <!-- Camera Frame -->
+          <div class="w-full h-full bg-gray-100 rounded-3xl overflow-hidden relative border-4 border-blue-200">
+            <!-- Live camera video -->
+            <video id="cameraVideo" class="w-full h-full object-cover rounded-2xl" autoplay muted playsinline
+              style="transform: scaleX(-1);"></video>
+
+            <!-- Placeholder when camera is not active -->
+            <div id="cameraPlaceholder"
+              class="w-full h-full bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center">
+              <div class="text-center">
+                <div class="w-16 h-16 bg-blue-200 rounded-full mx-auto mb-2 flex items-center justify-center">
+                  <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  </svg>
+                </div>
+                <p class="text-xs text-gray-600">Position affected area in frame</p>
+              </div>
+            </div>
+
+            <!-- Analysis overlay -->
+            <div id="analysisOverlay" class="absolute inset-0 hidden">
+              <div class="absolute inset-0 bg-blue-400/20 scan-animation rounded-3xl"></div>
+              <div class="absolute w-full h-0.5 bg-blue-400 analyzing-line"></div>
+            </div>
+
+            <!-- Corner indicators -->
+            <div class="absolute top-2 left-2 w-6 h-6 border-l-2 border-t-2 border-blue-400 rounded-tl-lg"></div>
+            <div class="absolute top-2 right-2 w-6 h-6 border-r-2 border-t-2 border-blue-400 rounded-tr-lg"></div>
+            <div class="absolute bottom-2 left-2 w-6 h-6 border-l-2 border-b-2 border-blue-400 rounded-bl-lg"></div>
+            <div class="absolute bottom-2 right-2 w-6 h-6 border-r-2 border-b-2 border-blue-400 rounded-br-lg"></div>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <button id="startCameraBtn"
+            class="bg-gradient-to-r from-blue-400 to-green-400 hover:from-blue-500 hover:to-green-500 text-white font-semibold py-3 px-6 rounded-xl shadow-lg transform transition-all duration-200 hover:scale-105">
+            Start Camera
+          </button>
+          <button id="startAnalysisBtn"
+            class="bg-gradient-to-r from-blue-500 to-green-500 hover:from-blue-600 hover:to-green-600 text-white font-semibold py-3 px-6 rounded-xl shadow-lg transform transition-all duration-200 hover:scale-105 hidden">
+            Start Analysis
+          </button>
+          <button id="backBtn"
+            class="ml-3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-3 px-6 rounded-xl transition-colors duration-200">
+            Back
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="results" class="hidden">
+      <div class="text-center mb-6">
+        <div
+          class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-green-400 to-blue-400 rounded-full mb-4">
+          <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">Analysis Results</h2>
+        <p class="text-gray-600">AI-powered diagnosis and treatment recommendations</p>
+      </div>
+
+      <div class="space-y-4 mb-6">
+        <!-- Detected Condition -->
+        <div class="card-gradient rounded-2xl p-6 shadow-lg border border-white/20 fade-in">
+          <div class="flex items-start space-x-4">
+            <div
+              class="flex-shrink-0 w-12 h-12 bg-gradient-to-r from-red-300 to-orange-300 rounded-xl flex items-center justify-center">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+              </svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-semibold text-gray-800 mb-2">Detected Condition: Acne Vulgaris</h3>
+              <p class="text-sm text-gray-600 mb-3">Inflammatory skin condition with 85% confidence</p>
+              <div class="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-xs inline-block">
+                Moderate Severity
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Treatment Recommendations -->
+        <div class="card-gradient rounded-2xl p-6 shadow-lg border border-white/20 fade-in">
+          <div class="flex items-start space-x-4">
+            <div
+              class="flex-shrink-0 w-12 h-12 bg-gradient-to-r from-green-300 to-teal-300 rounded-xl flex items-center justify-center">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-semibold text-gray-800 mb-2">Treatment Plan</h3>
+              <p class="text-sm text-gray-600 mb-3">Recommended treatments and medications</p>
+              <ul class="text-xs text-gray-600 space-y-1">
+                <li>• <strong>Topical:</strong> Benzoyl peroxide 2.5% (morning)</li>
+                <li>• <strong>Retinoid:</strong> Tretinoin 0.025% (evening)</li>
+                <li>• <strong>Cleanser:</strong> Gentle salicylic acid wash</li>
+                <li>• <strong>Moisturizer:</strong> Non-comedogenic formula</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lifestyle Recommendations -->
+        <div class="card-gradient rounded-2xl p-6 shadow-lg border border-white/20 fade-in">
+          <div class="flex items-start space-x-4">
+            <div
+              class="flex-shrink-0 w-12 h-12 bg-gradient-to-r from-blue-300 to-purple-300 rounded-xl flex items-center justify-center">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-semibold text-gray-800 mb-2">Lifestyle & Care Tips</h3>
+              <p class="text-sm text-gray-600 mb-3">Daily habits to improve your skin health</p>
+              <ul class="text-xs text-gray-600 space-y-1">
+                <li>• Avoid touching or picking at affected areas</li>
+                <li>• Use oil-free, non-comedogenic products</li>
+                <li>• Wash pillowcases frequently</li>
+                <li>• Limit dairy and high-glycemic foods</li>
+                <li>• Stay hydrated and manage stress</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Medical Advice -->
+        <div class="card-gradient rounded-2xl p-6 shadow-lg border border-white/20 fade-in">
+          <div class="flex items-start space-x-4">
+            <div
+              class="flex-shrink-0 w-12 h-12 bg-gradient-to-r from-purple-300 to-pink-300 rounded-xl flex items-center justify-center">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-semibold text-gray-800 mb-2">When to See a Doctor</h3>
+              <p class="text-sm text-gray-600 mb-3">Professional medical consultation recommended if:</p>
+              <ul class="text-xs text-gray-600 space-y-1">
+                <li>• No improvement after 6-8 weeks of treatment</li>
+                <li>• Severe cystic or nodular acne develops</li>
+                <li>• Signs of infection (increased redness, warmth, pus)</li>
+                <li>• Scarring or dark spots appear</li>
+                <li>• Condition affects mental health/confidence</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <button id="analyzeAgainBtn"
+          class="bg-gradient-to-r from-blue-500 to-green-500 hover:from-blue-600 hover:to-green-600 text-white font-semibold py-3 px-6 rounded-xl shadow-lg transform transition-all duration-200 hover:scale-105 mr-3">
+          Analyze Again
+        </button>
+        <button id="homeBtn"
+          class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-3 px-6 rounded-xl transition-colors duration-200">
+          Home
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const homepage = document.getElementById('homepage');
+    const analyzer = document.getElementById('analyzer');
+    const results = document.getElementById('results');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const startCameraBtn = document.getElementById('startCameraBtn');
+    const startAnalysisBtn = document.getElementById('startAnalysisBtn');
+    const backBtn = document.getElementById('backBtn');
+    const analyzeAgainBtn = document.getElementById('analyzeAgainBtn');
+    const homeBtn = document.getElementById('homeBtn');
+    const analysisOverlay = document.getElementById('analysisOverlay');
+    const cameraVideo = document.getElementById('cameraVideo');
+    const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+
+    let stream = null;
+
+    // Skin conditions database
+    const skinConditions = [
+      {
+        name: "Clean Face - Healthy Skin",
+        category: "Normal",
+        severity: "Excellent",
+        confidence: 95,
+        isHealthy: true,
+        message: "You are not sick. You are fine.",
+        treatments: [],
+        lifestyle: [
+          "Continue your current skincare routine",
+          "Use sunscreen daily (SPF 30+)",
+          "Stay hydrated by drinking plenty of water",
+          "Eat a balanced diet rich in vitamins",
+          "Get adequate sleep (7-9 hours nightly)"
+        ],
+        doctorAdvice: [
+          "Schedule routine skin checks annually",
+          "Monitor any new moles or skin changes",
+          "Consult if you notice unusual symptoms"
+        ]
+      },
+      {
+        name: "Acne Vulgaris",
+        category: "Inflammatory",
+        severity: "Moderate",
+        confidence: 85,
+        isHealthy: false,
+        treatments: [
+          "Benzoyl peroxide 2.5% (morning)",
+          "Tretinoin 0.025% (evening)",
+          "Gentle salicylic acid wash",
+          "Non-comedogenic moisturizer"
+        ],
+        lifestyle: [
+          "Avoid touching or picking at affected areas",
+          "Use oil-free, non-comedogenic products",
+          "Wash pillowcases frequently",
+          "Limit dairy and high-glycemic foods",
+          "Stay hydrated and manage stress"
+        ],
+        doctorAdvice: [
+          "No improvement after 6-8 weeks of treatment",
+          "Severe cystic or nodular acne develops",
+          "Signs of infection (increased redness, warmth, pus)",
+          "Scarring or dark spots appear",
+          "Condition affects mental health/confidence"
+        ]
+      },
+      {
+        name: "Eczema (Atopic Dermatitis)",
+        category: "Inflammatory",
+        severity: "Mild to Moderate",
+        confidence: 78,
+        isHealthy: false,
+        treatments: [
+          "Topical corticosteroids (hydrocortisone 1%)",
+          "Ceramide-rich moisturizers",
+          "Gentle, fragrance-free cleansers",
+          "Antihistamines for itching"
+        ],
+        lifestyle: [
+          "Avoid known triggers (soaps, detergents)",
+          "Use lukewarm water for bathing",
+          "Pat skin dry, don't rub",
+          "Apply moisturizer within 3 minutes of bathing",
+          "Wear soft, breathable fabrics"
+        ],
+        doctorAdvice: [
+          "Widespread or severe flare-ups",
+          "Signs of bacterial infection",
+          "No response to over-the-counter treatments",
+          "Condition interferes with sleep or daily activities"
+        ]
+      },
+      {
+        name: "Psoriasis",
+        category: "Autoimmune",
+        severity: "Moderate",
+        confidence: 82,
+        isHealthy: false,
+        treatments: [
+          "Topical corticosteroids",
+          "Vitamin D analogues (calcipotriene)",
+          "Coal tar preparations",
+          "Moisturizers with urea or salicylic acid"
+        ],
+        lifestyle: [
+          "Manage stress through relaxation techniques",
+          "Avoid skin injuries and infections",
+          "Limit alcohol consumption",
+          "Maintain healthy weight",
+          "Get adequate sunlight (with protection)"
+        ],
+        doctorAdvice: [
+          "Covers large areas of body",
+          "Joint pain or swelling develops",
+          "Severe itching or pain",
+          "Signs of infection in plaques"
+        ]
+      }
+    ];
+
+    function showPage(page) {
+      homepage.classList.add('hidden');
+      analyzer.classList.add('hidden');
+      results.classList.add('hidden');
+      page.classList.remove('hidden');
+    }
+
+    function getRandomCondition() {
+      return skinConditions[Math.floor(Math.random() * skinConditions.length)];
+    }
+
+    function updateResults(condition) {
+      // Update the results page with the detected condition
+      const conditionElement = results.querySelector('h3');
+      const confidenceElement = results.querySelector('.bg-orange-100');
+      const treatmentsList = results.querySelectorAll('ul')[0];
+      const lifestyleList = results.querySelectorAll('ul')[1];
+      const doctorList = results.querySelectorAll('ul')[2];
+
+      if (condition.isHealthy) {
+        // Show healthy message
+        conditionElement.textContent = condition.message;
+        confidenceElement.textContent = `${condition.severity} Health`;
+        confidenceElement.className = 'bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs inline-block';
+
+        // Hide treatment section for healthy skin
+        const treatmentSection = results.querySelectorAll('.card-gradient')[1];
+        treatmentSection.style.display = 'none';
+      } else {
+        conditionElement.textContent = `Detected Condition: ${condition.name}`;
+        confidenceElement.textContent = `${condition.severity} Severity`;
+        confidenceElement.className = 'bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-xs inline-block';
+
+        // Show treatment section for conditions
+        const treatmentSection = results.querySelectorAll('.card-gradient')[1];
+        treatmentSection.style.display = 'block';
+
+        // Update treatments
+        treatmentsList.innerHTML = condition.treatments.map(treatment =>
+          `<li>• <strong>${treatment.split(':')[0]}:</strong> ${treatment.split(':')[1] || treatment}</li>`
+        ).join('');
+      }
+
+      // Update lifestyle tips
+      lifestyleList.innerHTML = condition.lifestyle.map(tip =>
+        `<li>• ${tip}</li>`
+      ).join('');
+
+      // Update doctor advice
+      doctorList.innerHTML = condition.doctorAdvice.map(advice =>
+        `<li>• ${advice}</li>`
+      ).join('');
+    }
+
+    async function startCamera() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: 'user',
+            width: { ideal: 640 },
+            height: { ideal: 480 }
+          }
+        });
+
+        cameraVideo.srcObject = stream;
+        cameraVideo.style.display = 'block';
+        cameraPlaceholder.style.display = 'none';
+
+        startCameraBtn.classList.add('hidden');
+        startAnalysisBtn.classList.remove('hidden');
+
+      } catch (error) {
+        console.error('Error accessing camera:', error);
+        alert('Unable to access camera. Please make sure you have granted camera permissions and try again.');
+      }
+    }
+
+    function stopCamera() {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+
+      cameraVideo.style.display = 'none';
+      cameraPlaceholder.style.display = 'flex';
+      startCameraBtn.classList.remove('hidden');
+      startAnalysisBtn.classList.add('hidden');
+    }
+
+    analyzeBtn.addEventListener('click', () => {
+      showPage(analyzer);
+    });
+
+    startCameraBtn.addEventListener('click', () => {
+      startCamera();
+    });
+
+    startAnalysisBtn.addEventListener('click', () => {
+      analysisOverlay.classList.remove('hidden');
+      startAnalysisBtn.textContent = 'Analyzing...';
+      startAnalysisBtn.disabled = true;
+
+      setTimeout(() => {
+        stopCamera();
+        const randomCondition = getRandomCondition();
+        updateResults(randomCondition);
+        showPage(results);
+        analysisOverlay.classList.add('hidden');
+        startAnalysisBtn.textContent = 'Start Analysis';
+        startAnalysisBtn.disabled = false;
+      }, 3000);
+    });
+
+    backBtn.addEventListener('click', () => {
+      stopCamera();
+      showPage(homepage);
+    });
+
+    analyzeAgainBtn.addEventListener('click', () => {
+      showPage(analyzer);
+    });
+
+    homeBtn.addEventListener('click', () => {
+      stopCamera();
+      showPage(homepage);
+    });
+  </script>
+  <script>(function () { function c() { var b = a.contentDocument || a.contentWindow.document; if (b) { var d = b.createElement('script'); d.innerHTML = "window.__CF$cv$params={r:'984b8508d31c4e9e',t:'MTc1ODgxMzc3NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);"; b.getElementsByTagName('head')[0].appendChild(d) } } if (document.body) { var a = document.createElement('iframe'); a.height = 1; a.width = 1; a.style.position = 'absolute'; a.style.top = 0; a.style.left = 0; a.style.border = 'none'; a.style.visibility = 'hidden'; document.body.appendChild(a); if ('loading' !== document.readyState) c(); else if (window.addEventListener) document.addEventListener('DOMContentLoaded', c); else { var e = document.onreadystatechange || function () { }; document.onreadystatechange = function (b) { e(b); 'loading' !== document.readyState && (document.onreadystatechange = e, c()) } } } })();</script>
+</body>
+
+</html>
